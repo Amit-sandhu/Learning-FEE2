@@ -10,7 +10,6 @@ function App() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const limit = 5;
 
-
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(search);
@@ -56,6 +55,7 @@ function App() {
           placeholder="Search by name..."
         />
       </div>
+
       {error && <p className="error">Error: {error}</p>}
       <div class="usernames">
         <ul>

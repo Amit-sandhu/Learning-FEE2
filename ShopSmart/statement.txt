@@ -1,0 +1,16 @@
+Problem Statement : 
+
+You are hired as a frontend developer to build an e-commerce application called ShopSmart. (use dummyjson api)
+
+users should be able to:
+
+1) Browse products. (use pagination to show all the products)
+2) Search products. (use debouncing for that) 
+3) Filter products by catagory. 
+4) Sort products by price and rating
+5) view complete product details. (Make separate Component to show product details)
+6) Add products to the cart. (Use context API to manage cart state)
+7) Manage cart quantities
+8) View their cart total
+
+use usestate and useref.
