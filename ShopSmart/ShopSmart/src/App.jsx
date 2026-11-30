@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import logo_img from "/home/amit/Documents/learning_fee2/ShopSmart/ShopSmart/src/assets/logo.png";
+import InfiniteScroll from './infinite_scrolling';
 import './App.css';
 
 function ProductCard({ product, onViewDetails }) {
@@ -26,107 +27,36 @@ function ProductCard({ product, onViewDetails }) {
 }
 
 function ProductList({ category, search, sortBy, order, onViewDetails }) {
-  const [products, setProducts] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const limit = 12;
-
-  useEffect(function () {
-    let mounted = true;
-    const skip = (page - 1) * limit;
-    setLoading(true);
-    setError(null);
-
-    const params = new URLSearchParams({ limit: limit.toString(), skip: skip.toString() });
+  const buildUrl = (skip) => {
+    const params = new URLSearchParams({ limit: '12', skip: skip.toString() });
     let url = 'https://dummyjson.com/products';
-
     if (category && category !== 'all') {
       url = 'https://dummyjson.com/products/category/' + category;
     } else if (search) {
       url = 'https://dummyjson.com/products/search';
       params.append('q', search);
     }
-
     if (sortBy) {
       params.append('sortBy', sortBy);
       params.append('order', order);
     }
+    return url + '?' + params.toString();
+  };
 
-    fetch(url + '?' + params.toString())
-      .then(function (res) {
-        return res.json();
-      })
-      .then(function (data) {
-        if (mounted) {
-          setProducts(data.products || []);
-          setTotal(data.total || 0);
-          setLoading(false);
-        }
-      })
-      .catch(function () {
-        if (mounted) {
-          setError('Failed to load');
-          setLoading(false);
-        }
-      });
+  const fetchItems = async (page) => {
+    const skip = (page - 1) * 12;
+    const res = await fetch(buildUrl(skip));
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+    return data.products || [];
+  };
 
-    return function () {
-      mounted = false;
-    };
-  }, [category, search, sortBy, order, page]);
-
-  if (loading && products.length === 0) {
-    return <div className="loading">Loading...</div>;
-  }
-
-  if (error) {
-    return <div className="error">{error}</div>;
-  }
-
-  if (products.length === 0) {
-    return <div className="no-products">No products found</div>;
-  }
-
-  const totalPages = Math.ceil(total / limit);
+  const renderItem = (product) => (
+    <ProductCard key={product.id} product={product} onViewDetails={onViewDetails} />
+  );
 
   return (
-    <div>
-      <div className="products-grid">
-        {products.map(function (p) {
-          return (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onViewDetails={onViewDetails}
-            />
-          );
-        })}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            onClick={function () { setPage(function (p) { return Math.max(1, p - 1); }); }}
-            disabled={page === 1}
-          >
-            Prev
-          </button>
-          <span>Page {page} of {totalPages}</span>
-          <button
-            onClick={function () { setPage(function (p) { return Math.min(totalPages, p + 1); }); }}
-            disabled={page === totalPages}
-          >
-            Next
-          </button>
-        </div>
-      )}
-
-      <p className="product-count">
-        Showing {(page - 1) * limit + 1} to {Math.min(page * limit, total)} of {total} products
-      </p>
-    </div>
+    <InfiniteScroll fetchItems={fetchItems} renderItem={renderItem} threshold={100} />
   );
 }
 
